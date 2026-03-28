@@ -1,37 +1,101 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 import { useCreateContactMessage } from "@/hooks/use-contact";
 import { api, type ContactInput } from "@shared/routes";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { CheckCircle2, Factory, ShieldCheck, Truck } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 const WHATSAPP_URL = "https://wa.me/5535999578635?text=Vim%20pelo%20site%20e%20tenho%20interesse%20em%20conhecer%20mais%20produtos.";
 
-const PRODUCT_IMAGES = [
-  "https://idoxeyh.sufydely.com/produto_10.JPG",
-  "https://idoxeyh.sufydely.com/produto_09.JPG",
-  "https://idoxeyh.sufydely.com/produto_08.jpg",
-  "https://idoxeyh.sufydely.com/produto_07.jpg",
-  "https://idoxeyh.sufydely.com/produto_06.JPG",
-  "https://idoxeyh.sufydely.com/produto_05.JPG",
-  "https://idoxeyh.sufydely.com/produto_04.JPG",
-  "https://idoxeyh.sufydely.com/produto_03.JPG",
-  "https://idoxeyh.sufydely.com/produto_02.JPG",
-  "https://idoxeyh.sufydely.com/produto_01.JPG",
+const OBRA_IMAGES = [
+  "https://idoxf21.sufydely.com/Obra%208%20.jpg",
+  "https://idoxf21.sufydely.com/Obra%207.jpg",
+  "https://idoxf21.sufydely.com/Obra%206.jpg",
+  "https://idoxf21.sufydely.com/Obra%204.jpg",
+  "https://idoxf21.sufydely.com/Obra%203.jpg",
+  "https://idoxf21.sufydely.com/Obra%202.JPG",
+  "https://idoxf21.sufydely.com/Obra%201.jpg",
 ];
 
-const ILLUSTRATION_IMAGES = [
-  "https://idoxeyh.sufydely.com/ilustracao_04.png",
-  "https://idoxeyh.sufydely.com/ilustracao_03.jpg",
-  "https://idoxeyh.sufydely.com/ilustracao_02.jpg",
-  "https://idoxeyh.sufydely.com/ilustracao_01.JPG",
+type QtdItem = { lado: string; qtd: string };
+type Product = { img: string; dimensao: string; qtdM2: QtdItem[] };
+type Category = { id: string; label: string; products: Product[] };
+
+const CATEGORIES: Category[] = [
+  {
+    id: "vedacao",
+    label: "Tijolos de Vedação",
+    products: [
+      {
+        img: "https://idoxeyh.sufydely.com/produto_02.JPG",
+        dimensao: "L:9 / H:19 / C:29",
+        qtdM2: [{ lado: "Lado 9", qtd: "17 peças/m²" }, { lado: "Lado 19", qtd: "36 peças/m²" }],
+      },
+      {
+        img: "https://idoxeyh.sufydely.com/produto_04.JPG",
+        dimensao: "L:14 / H:19 / C:29",
+        qtdM2: [{ lado: "Lado 14", qtd: "17 peças/m²" }, { lado: "Lado 19", qtd: "23 peças/m²" }],
+      },
+      {
+        img: "https://idoxeyh.sufydely.com/produto_05.JPG",
+        dimensao: "L:19 / H:19 / C:29",
+        qtdM2: [{ lado: "Lado 19", qtd: "17 peças/m²" }],
+      },
+      {
+        img: "https://idoxeyh.sufydely.com/produto_07.jpg",
+        dimensao: "L:14 / H:19 / C:29",
+        qtdM2: [{ lado: "Lado 14", qtd: "17 peças/m²" }, { lado: "Lado 19", qtd: "23 peças/m²" }],
+      },
+      {
+        img: "https://idoxeyh.sufydely.com/produto_08.jpg",
+        dimensao: "L:11,5 / H:19 / C:29",
+        qtdM2: [{ lado: "Lado 11,5", qtd: "17 peças/m²" }, { lado: "Lado 29", qtd: "28 peças/m²" }],
+      },
+      {
+        img: "https://idoxeyh.sufydely.com/produto_09.JPG",
+        dimensao: "L:9 / H:19 / C:19",
+        qtdM2: [{ lado: "Lado 9", qtd: "28 peças/m²" }, { lado: "Lado 19", qtd: "54 peças/m²" }],
+      },
+    ],
+  },
+  {
+    id: "estrutural",
+    label: "Bloco Estrutural",
+    products: [
+      {
+        img: "https://idoxeyh.sufydely.com/produto_01.JPG",
+        dimensao: "L:14 / H:19 / C:29",
+        qtdM2: [],
+      },
+      {
+        img: "https://idoxeyh.sufydely.com/produto_10.JPG",
+        dimensao: "L:14 / H:19 / C:14,5",
+        qtdM2: [],
+      },
+    ],
+  },
+  {
+    id: "canaleta",
+    label: "Canaletas",
+    products: [
+      {
+        img: "https://idoxeyh.sufydely.com/produto_03.JPG",
+        dimensao: "L:19 / H:19 / C:29",
+        qtdM2: [],
+      },
+      {
+        img: "https://idoxeyh.sufydely.com/produto_06.JPG",
+        dimensao: "L:11,5 / H:19 / C:29",
+        qtdM2: [],
+      },
+    ],
+  },
 ];
 
 const fadeIn = {
@@ -40,6 +104,7 @@ const fadeIn = {
 };
 
 export default function Home() {
+  const [activeCategory, setActiveCategory] = useState("vedacao");
   const { mutate: sendMessage, isPending } = useCreateContactMessage();
 
   const form = useForm<ContactInput>({
@@ -48,10 +113,10 @@ export default function Home() {
   });
 
   const onSubmit = (data: ContactInput) => {
-    sendMessage(data, {
-      onSuccess: () => form.reset()
-    });
+    sendMessage(data, { onSuccess: () => form.reset() });
   };
+
+  const currentCategory = CATEGORIES.find((c) => c.id === activeCategory)!;
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -60,32 +125,28 @@ export default function Home() {
 
       {/* HERO SECTION */}
       <section className="relative pt-32 pb-20 md:pt-48 md:pb-32 overflow-hidden flex items-center min-h-[85vh]">
-        {/* Decorative background shape */}
-        <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
-        <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-secondary/50 rounded-full blur-3xl translate-y-1/3 -translate-x-1/3 pointer-events-none"></div>
-
-        {/* Background Image with Overlay */}
-        {/* landing page hero brick texture background */}
-        <div 
-          className="absolute inset-0 z-0 opacity-15"
+        {/* Full background photo */}
+        <div
+          className="absolute inset-0 z-0"
           style={{
-            backgroundImage: `url('https://images.unsplash.com/photo-1518640467707-6811f4a6ab73?q=80&w=2000')`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            mixBlendMode: 'multiply'
+            backgroundImage: `url('https://idoxf21.sufydely.com/02.png')`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
           }}
         />
+        {/* Dark overlay for readability */}
+        <div className="absolute inset-0 z-0 bg-black/55" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
           <div className="max-w-3xl">
             <motion.div initial="hidden" animate="visible" variants={fadeIn}>
-              <span className="inline-block py-1 px-3 rounded-full bg-primary/10 text-primary font-bold text-sm tracking-wider mb-6">
+              <span className="inline-block py-1 px-3 rounded-full bg-primary/20 text-primary font-bold text-sm tracking-wider mb-6 border border-primary/40">
                 TRADIÇÃO E QUALIDADE
               </span>
-              <h2 className="text-5xl md:text-7xl font-bold text-foreground mb-6 leading-[1.1]">
+              <h2 className="text-5xl md:text-7xl font-bold text-white mb-6 leading-[1.1]">
                 Construindo a base de grandes obras com a <span className="text-primary">força do barro.</span>
               </h2>
-              <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl font-medium leading-relaxed">
+              <p className="text-lg md:text-xl text-white/80 mb-10 max-w-2xl font-medium leading-relaxed">
                 Fundada em 1993, a Cerâmica Vale do Sapucaí entrega excelência em blocos estruturais e de vedação para Santa Rita do Sapucaí e região.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
@@ -94,7 +155,7 @@ export default function Home() {
                     Solicitar Orçamento
                   </a>
                 </Button>
-                <Button asChild variant="outline" size="lg" className="h-14 px-8 border-2 border-border hover:bg-secondary rounded-xl text-lg font-bold">
+                <Button asChild variant="outline" size="lg" className="h-14 px-8 border-2 border-white/60 text-white hover:bg-white/10 rounded-xl text-lg font-bold">
                   <a href="#produtos">Ver Produtos</a>
                 </Button>
               </div>
@@ -104,11 +165,11 @@ export default function Home() {
       </section>
 
       {/* PRODUCTS SECTION */}
-      <section id="produtos" className="py-24 bg-white relative">
+      <section id="produtos" className="py-24 bg-gray-50 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div 
+          <motion.div
             initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={fadeIn}
-            className="text-center mb-16"
+            className="text-center mb-12"
           >
             <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-4">Nossos <span className="text-primary">Produtos</span></h2>
             <div className="w-24 h-1.5 bg-primary mx-auto rounded-full mb-6"></div>
@@ -117,62 +178,74 @@ export default function Home() {
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
-            {PRODUCT_IMAGES.map((url, i) => {
-              const filename = url.split('/').pop()?.split('.')[0] || "";
-              let displayName = "Bloco Cerâmico";
+          {/* Category Tabs */}
+          <div className="flex flex-wrap justify-center gap-3 mb-12">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => setActiveCategory(cat.id)}
+                className={`px-6 py-3 rounded-full text-sm font-bold transition-all duration-200 border-2 ${
+                  activeCategory === cat.id
+                    ? "bg-primary text-white border-primary shadow-lg shadow-primary/20"
+                    : "bg-white text-foreground border-border hover:border-primary hover:text-primary"
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
 
-              if (filename.includes("03") || filename.includes("06")) {
-                displayName = "Canaleta";
-              } else if (filename.includes("01") || filename.includes("10")) {
-                displayName = "Bloco Estrutural";
-              } else if (
-                filename.includes("02") || filename.includes("04") || filename.includes("05") ||
-                filename.includes("07") || filename.includes("08") || filename.includes("09")
-              ) {
-                displayName = "Bloco de Vedação";
-              }
-
-              return (
-                <motion.div 
-                  key={i}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.05 }}
-                  className="group rounded-2xl overflow-hidden bg-background border border-border shadow-md hover-elevate flex flex-col"
-                >
-                  <div className="aspect-square w-full overflow-hidden bg-white p-4">
-                    <img 
-                      src={url} 
-                      alt={displayName} 
-                      className="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-500"
-                      loading="lazy"
-                    />
+          {/* Product Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {currentCategory.products.map((product, i) => (
+              <motion.div
+                key={`${activeCategory}-${i}`}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.07 }}
+                className="group rounded-2xl overflow-hidden bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col"
+              >
+                <div className="aspect-square w-full overflow-hidden bg-gray-50 p-4">
+                  <img
+                    src={product.img}
+                    alt={currentCategory.label}
+                    className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="p-5 flex-1 flex flex-col justify-between bg-white border-t border-gray-100">
+                  <div className="mb-4 space-y-2 text-center">
+                    <p className="text-sm font-bold text-foreground tracking-wide">{product.dimensao}</p>
+                    {product.qtdM2.length > 0 && (
+                      <div className="space-y-1 pt-1 border-t border-gray-100">
+                        {product.qtdM2.map((item, idx) => (
+                          <p key={idx} className="text-xs text-muted-foreground">
+                            <span className="font-semibold text-foreground/70">{item.lado}:</span> {item.qtd}
+                          </p>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <div className="p-5 flex-1 flex flex-col justify-end border-t border-border/50 bg-secondary/30">
-                    <h3 className="font-bold text-foreground mb-3 text-center">{displayName}</h3>
-                    <Button asChild variant="outline" className="w-full border-primary text-primary hover:bg-primary hover:text-white">
-                      <a 
-                        href={`https://wa.me/5535999578635?text=${encodeURIComponent(`Tenho interesse neste produto: ${displayName} (${url})`)}`} 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                      >
-                        Cotar Preço
-                      </a>
-                    </Button>
-                  </div>
-                </motion.div>
-              );
-            })}
+                  <Button asChild variant="outline" className="w-full border-primary text-primary hover:bg-primary hover:text-white transition-colors">
+                    <a
+                      href={`https://wa.me/5535999578635?text=${encodeURIComponent(`Tenho interesse neste produto: ${currentCategory.label} - ${product.dimensao}`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Cotar Preço
+                    </a>
+                  </Button>
+                </div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ILLUSTRATIONS SECTION */}
+      {/* OBRAS SECTION */}
       <section className="py-24 bg-secondary/50 border-y border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div 
+          <motion.div
             initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn}
             className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6"
           >
@@ -182,23 +255,25 @@ export default function Home() {
             </div>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {ILLUSTRATION_IMAGES.map((url, i) => (
-              <motion.div 
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {OBRA_IMAGES.map((url, i) => (
+              <motion.div
                 key={i}
                 initial={{ opacity: 0, scale: 0.95 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="rounded-2xl overflow-hidden shadow-lg h-64 sm:h-80 md:h-[400px] relative group"
+                transition={{ delay: i * 0.08 }}
+                className={`rounded-2xl overflow-hidden shadow-lg relative group ${
+                  i === 0 ? "sm:col-span-2 lg:col-span-1 h-72 sm:h-80" : "h-64 sm:h-72"
+                }`}
               >
-                <img 
-                  src={url} 
-                  alt={`Aplicação em obra ${i + 1}`} 
+                <img
+                  src={url}
+                  alt={`Aplicação em obra ${i + 1}`}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   loading="lazy"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
               </motion.div>
             ))}
           </div>
@@ -242,9 +317,9 @@ export default function Home() {
               </div>
             </motion.div>
 
-            <motion.div 
-              initial={{ opacity: 0, x: 50 }} 
-              whileInView={{ opacity: 1, x: 0 }} 
+            <motion.div
+              initial={{ opacity: 0, x: 50 }}
+              whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               className="bg-foreground text-background p-10 md:p-12 rounded-3xl shadow-2xl relative"
             >
@@ -335,10 +410,10 @@ export default function Home() {
               </div>
             </motion.div>
 
-            {/* Support Message Info */}
-            <motion.div 
-              initial={{ opacity: 0, y: 30 }} 
-              whileInView={{ opacity: 1, y: 0 }} 
+            {/* WhatsApp CTA */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               className="bg-white p-8 md:p-10 rounded-3xl shadow-xl border border-border flex flex-col items-center justify-center text-center"
             >
@@ -353,8 +428,38 @@ export default function Home() {
                 </a>
               </Button>
             </motion.div>
-
           </div>
+        </div>
+      </section>
+
+      {/* GOOGLE MAPS SECTION */}
+      <section className="py-16 bg-white border-t border-border">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn}
+            className="text-center mb-10"
+          >
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-3">Nossa <span className="text-primary">Localização</span></h2>
+            <p className="text-muted-foreground">Av. Frederico de Paula Cunha, Nº 71, Maristela – Santa Rita do Sapucaí, MG – CEP 37540-000</p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="rounded-2xl overflow-hidden shadow-xl border border-border"
+          >
+            <iframe
+              title="Localização Cerâmica Vale do Sapucaí"
+              src="https://maps.google.com/maps?q=Av+Frederico+de+Paula+Cunha+71+Maristela+Santa+Rita+do+Sapucai+MG+37540-000&t=&z=15&ie=UTF8&iwloc=&output=embed"
+              width="100%"
+              height="420"
+              style={{ border: 0 }}
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </motion.div>
         </div>
       </section>
 

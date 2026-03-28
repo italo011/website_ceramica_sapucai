@@ -56,13 +56,13 @@ export function Footer() {
               <li className="flex items-start gap-3 text-background/80">
                 <MapPin className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                 <span>
-                  Santa Rita do Sapucaí - MG<br/>
-                  Sul de Minas Gerais<br/>
-                  (Atendemos toda a região)
+                  Av. Frederico de Paula Cunha, Nº 71<br/>
+                  Maristela – Santa Rita do Sapucaí, MG<br/>
+                  CEP 37540-000
                 </span>
               </li>
               <li className="text-background/50 text-sm mt-4">
-                CNPJ: 86.636.420/0001-84
+                CNPJ: 54.061.011/0001-00
               </li>
             </ul>
           </div>
